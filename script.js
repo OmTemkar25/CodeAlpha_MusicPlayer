@@ -5,7 +5,7 @@ const tracks = [
 ];
 
 const $ = (id) => document.getElementById(id);
-const audioState = { context: null, master: null, activeNodes: [], timer: null, startedAt: 0, offset: 0, playing: false, current: 0, volume: 0.7, muted: false, autoplay: true, shuffle: false, repeat: false, seeking: false, liked: false };
+const audioState = { context: null, master: null, activeNodes: [], timer: null, startedAt: 0, offset: 0, playing: false, current: 0, volume: 0.7, muted: false, autoplay: true, shuffle: false, repeat: false, seeking: false, nextStep: 0, liked: false };
 const formatTime = (seconds) => {
   const safe = Math.max(0, Math.floor(seconds));
   return `${Math.floor(safe / 60)}:${String(safe % 60).padStart(2, "0")}`;
@@ -84,8 +84,8 @@ function ensureAudio() {
 function stopScheduledAudio() {
   if (audioState.timer) clearInterval(audioState.timer);
   audioState.timer = null;
-  audioState.activeNodes.forEach((node) => {
-    try { node.stop(); } catch (_) {}
+  audioState.activeNodes.forEach((item) => {
+    try { item.node.stop(); } catch (_) {}
   });
   audioState.activeNodes = [];
 }
@@ -98,7 +98,7 @@ function scheduleNotes() {
   const nowElapsed = elapsedTime();
   const lookAhead = 0.22;
   const endAt = Math.min(track.duration, nowElapsed + lookAhead);
-  const firstStep = Math.floor(nowElapsed / beat);
+  const firstStep = Math.max(Math.floor(nowElapsed / beat), audioState.nextStep);
   const lastStep = Math.floor(endAt / beat);
 
   for (let step = firstStep; step <= lastStep; step++) {
@@ -117,11 +117,10 @@ function scheduleNotes() {
     envelope.connect(audioState.master);
     oscillator.start(when);
     oscillator.stop(when + beat * 0.8);
-    audioState.activeNodes.push(oscillator);
+    audioState.activeNodes.push({ node: oscillator, endTime: when + beat * 0.8 });
   }
-  audioState.activeNodes = audioState.activeNodes.filter((node) => {
-    try { return node.stopTime === undefined || node.stopTime > ctx.currentTime; } catch (_) { return false; }
-  });
+  if (firstStep <= lastStep) audioState.nextStep = lastStep + 1;
+  audioState.activeNodes = audioState.activeNodes.filter((item) => item.endTime > ctx.currentTime);
 }
 
 async function play() {
@@ -130,6 +129,7 @@ async function play() {
   if (audioState.offset >= currentTrack().duration) audioState.offset = 0;
   audioState.playing = true;
   audioState.startedAt = performance.now();
+  audioState.nextStep = Math.floor(audioState.offset / (60 / currentTrack().bpm));
   audioState.master.gain.setTargetAtTime(audioState.muted ? 0 : audioState.volume, audioState.context.currentTime, 0.03);
   stopScheduledAudio();
   scheduleNotes();
@@ -140,7 +140,7 @@ async function play() {
       audioState.playing = false;
       audioState.offset = 0;
       if (audioState.repeat) play();
-      else if (audioState.autoplay) changeTrack(1);
+      else if (audioState.autoplay) changeTrack(1, true);
       else updateProgress();
       renderPlaylist();
       return;
@@ -164,20 +164,20 @@ function pause() {
 
 function togglePlay() { audioState.playing ? pause() : play(); }
 
-function changeTrack(direction) {
+function changeTrack(direction, forcePlay = false) {
   let next;
   if (audioState.shuffle && tracks.length > 1) {
     do { next = Math.floor(Math.random() * tracks.length); } while (next === audioState.current);
   } else {
     next = (audioState.current + direction + tracks.length) % tracks.length;
   }
-  const wasPlaying = audioState.playing;
+  const wasPlaying = audioState.playing || forcePlay;
   stopScheduledAudio();
   audioState.playing = false;
   audioState.offset = 0;
   audioState.current = next;
   renderTrack();
-  if (wasPlaying || audioState.autoplay) play();
+  if (wasPlaying) play();
 }
 
 function selectTrack(index) {
