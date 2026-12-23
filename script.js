@@ -166,7 +166,6 @@ async function play() {
     }
     scheduleAudio();
     updateProgress();
-    renderPlaylist();
   }, 25);
   updateProgress();
   renderPlaylist();
