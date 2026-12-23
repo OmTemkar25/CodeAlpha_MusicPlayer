@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101116">
+  <meta name="description" content="A clean, responsive music player built with HTML, CSS and JavaScript.">
+  <title>Echo — Music Player</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Echo home"><span class="brand-mark"><span></span><span></span><span></span></span>echo<span class="brand-dot">.</span></a>
+      <div class="topbar-note"><span class="live-dot"></span> YOUR PERSONAL SOUNDTRACK</div>
+      <button class="icon-button" id="themeHint" type="button" aria-label="About this player" title="About this player"><span class="info-icon">i</span></button>
+    </header>
+
+    <main class="main-layout">
+      <section class="player-column" aria-label="Music player">
+        <div class="section-heading">
+          <div><p class="eyebrow">NOW PLAYING</p><h1>Feel the <span>moment.</span></h1></div>
+          <div class="playing-indicator" id="playingIndicator"><span></span><span></span><span></span><span></span></div>
+        </div>
+
+        <div class="album-art art-one" id="albumArt" role="img" aria-label="Abstract album artwork">
+          <div class="art-orbit orbit-one"></div><div class="art-orbit orbit-two"></div>
+          <div class="art-center"><span id="artSymbol">✳</span></div>
+          <div class="art-label">ECHO / SESSIONS</div>
+          <div class="art-number" id="artNumber">01</div>
+        </div>
+
+        <div class="track-meta">
+          <div class="track-copy"><p class="eyebrow">FEATURED TRACK</p><h2 id="trackTitle">Golden Hour</h2><p id="trackArtist">Echo Collective</p></div>
+          <button class="like-button" id="likeButton" type="button" aria-label="Add to favourites" aria-pressed="false">♡</button>
+        </div>
+
+        <div class="timeline">
+          <input id="seekBar" class="range seek-range" type="range" min="0" max="100" value="0" step="0.1" aria-label="Seek through track">
+          <div class="time-row"><span id="currentTime">0:00</span><span id="duration">2:00</span></div>
+        </div>
+
+        <div class="controls">
+          <button class="control-button secondary" id="shuffleButton" type="button" aria-label="Shuffle" aria-pressed="false">⤨</button>
+          <button class="control-button" id="previousButton" type="button" aria-label="Previous track">|◀</button>
+          <button class="play-button" id="playButton" type="button" aria-label="Play"><span id="playIcon">▶</span></button>
+          <button class="control-button" id="nextButton" type="button" aria-label="Next track">▶|</button>
+          <button class="control-button secondary" id="repeatButton" type="button" aria-label="Repeat off" aria-pressed="false">↻</button>
+        </div>
+
+        <div class="volume-row">
+          <span class="volume-icon" id="volumeIcon">♪</span>
+          <input id="volumeBar" class="range volume-range" type="range" min="0" max="100" value="70" aria-label="Volume">
+          <button id="muteButton" class="mute-button" type="button">70%</button>
+        </div>
+        <p class="player-note"><span class="note-dot"></span> Original instrumental sounds generated in your browser</p>
+      </section>
+
+      <aside class="playlist-panel" aria-label="Playlist">
+        <div class="playlist-header"><div><p class="eyebrow">YOUR MIX</p><h2>Playlist <span class="track-count" id="trackCount">03 TRACKS</span></h2></div><button class="text-button" id="autoplayButton" type="button" aria-pressed="true"><span class="autoplay-dot"></span> Autoplay on</button></div>
+        <div class="playlist-description">A little collection for wherever the day takes you.</div>
+        <div class="playlist-list" id="playlistList"></div>
+        <div class="playlist-footer"><span class="footer-equalizer">▥</span><span>MADE FOR YOUR MOMENT</span><span class="footer-line"></span><span>VOL. 01</span></div>
+      </aside>
+    </main>
+    <footer class="footer"><span>© 2026 ECHO PLAYER</span><span>DESIGNED TO KEEP YOU IN THE FLOW</span></footer>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
